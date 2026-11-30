@@ -5518,8 +5518,54 @@
       field.append(name, input);
       list.appendChild(field);
     };
-    row("solo", "Solo mode", { checked: !flow, radio: true, keys: flow ? keysOf("Flow Mode") : "" }, () => setWorkspace("solo"));
-    row("flow", "Flow mode", { checked: flow, radio: true, keys: flow ? "" : keysOf("Flow Mode") }, () => setWorkspace("flow"));
+    // Solo and Flow as in Settings: a picture of each, the pages of Flow laid out the way they go
+    const picture = window.TypeROnboarding && window.TypeROnboarding.workspacePicture;
+    if (picture) {
+      const modes = document.createElement("div");
+      modes.className = "layout-menu__modes";
+      [
+        ["solo", "Solo mode", "One page at a time, as in Photoshop. The other pages wait in the tabs."],
+        ["flow", "Flow mode", "Every page of the chapter on one surface, side by side. Move over it freely: the page in the middle of the screen is the one you work on, and the script follows it."],
+      ].forEach(([id, label, text]) => {
+        const on = (id === "flow") === flow;
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "menu__item layout-menu__mode" + (on ? " is-on" : "");
+        item.dataset.row = id;
+        item.title = T(text);
+        item.setAttribute("role", "menuitemradio");
+        item.setAttribute("aria-checked", String(on));
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "layout-menu__picture");
+        svg.setAttribute("viewBox", "0 0 220 112");
+        svg.setAttribute("aria-hidden", "true");
+        svg.innerHTML = picture(id === "solo" ? "solo" : settings.flowDirection);
+        const foot = document.createElement("span");
+        foot.className = "layout-menu__name";
+        const dot = document.createElement("span");
+        dot.className = "onboard__dot";
+        const name = document.createElement("span");
+        name.textContent = T(label);
+        foot.append(dot, name);
+        // The key goes to the other one: it's the one it switches to
+        const keys = on ? "" : keysOf("Flow Mode");
+        if (keys) {
+          const kbd = document.createElement("kbd");
+          kbd.textContent = keys;
+          foot.appendChild(kbd);
+        }
+        item.append(svg, foot);
+        item.addEventListener("click", () => {
+          setWorkspace(id);
+          if (pageDisplayOpen()) fillPageDisplay(list);
+        });
+        modes.appendChild(item);
+      });
+      list.appendChild(modes);
+    } else {
+      row("solo", "Solo mode", { checked: !flow, radio: true, keys: flow ? keysOf("Flow Mode") : "" }, () => setWorkspace("solo"));
+      row("flow", "Flow mode", { checked: flow, radio: true, keys: flow ? "" : keysOf("Flow Mode") }, () => setWorkspace("flow"));
+    }
     line();
     heading("Pages in Flow");
     // A way picked in Solo goes to Flow: that's what it was picked for

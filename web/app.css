@@ -179,7 +179,17 @@ input[type="range"]:disabled::-moz-range-thumb { background: var(--muted); }
 .obar__end .icon-btn svg { width: 19px; height: 19px; }
 .obar__end .icon-btn[aria-expanded="true"] { background: var(--ui-3); }
 /* Page Display: Solo or Flow, and Flow's layout */
-.layout-menu { min-width: 260px; }
+.layout-menu { min-width: 300px; }
+.layout-menu__modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 8px; }
+.layout-menu .menu__item.layout-menu__mode { display: grid; gap: 7px; height: auto; padding: 6px 6px 8px; background: var(--ui-dark); border: 1px solid var(--line); border-radius: 5px; white-space: normal; }
+.layout-menu .layout-menu__mode:hover:not(:disabled) { background: var(--ui-dark); border-color: var(--ui-3); color: inherit; }
+.layout-menu .layout-menu__mode:focus-visible { background: var(--ui-dark); outline: 2px solid var(--blue); outline-offset: 1px; }
+.layout-menu .layout-menu__mode.is-on { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.layout-menu__picture { display: block; width: 100%; height: auto; border-radius: 3px; }
+.layout-menu__name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.layout-menu__name > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layout-menu .layout-menu__name kbd { flex: none; padding-left: 0; }
+.layout-menu__mode.is-on .onboard__dot { border-color: var(--blue); background: radial-gradient(var(--blue) 0 3px, transparent 3.5px); }
 .layout-menu .menu__item kbd { margin-left: auto; padding-left: 20px; }
 .layout-menu__field { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 28px; padding: 0 14px 0 30px; white-space: nowrap; }
 .layout-menu__field input { width: 64px; }
