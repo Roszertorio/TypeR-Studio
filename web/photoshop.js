@@ -1493,6 +1493,7 @@
       const text = lt.textKey || "";
       const base = (lt.textStyleRange && lt.textStyleRange[0] && lt.textStyleRange[0].textStyle) || {};
       const size = sizePxOf(base, doc.resolution);
+      const rtl = !verticalOf(lt) && directionOf(lt) === "rtl";
       const shown = new Map(relative.lines.map((line) => [line.runs, line]));
       rel = [];
       let w = 0;
@@ -1530,14 +1531,23 @@
           for (let k = 1; k <= end - start; k++) xs.push(starts && !starts.has(k) ? xs[k - 1] : line.x + (stops ? stops[Math.min(k, stops.length - 1)] : measureRuns(sliceRuns(runs, 0, k), doc.resolution).advance) + moved(k));
           const ascent = line.m.fontAscent || size * 0.8;
           const descent = line.m.fontDescent || size * 0.2;
-          rel.push({ start, end, xs, baseline: line.baseline, top: line.baseline - ascent, bottom: line.baseline + descent, size });
+          // A line put in the order it shows (see showInOrder): each place is at the edge of the
+          // letter it follows in reading, on the side that letter reads towards, where the next
+          // one typed goes; the line's start at its first letter's other edge
+          const boxes = line.m.bidi ? bidiBoxesOf(line, rtl).slice(0, end - start) : null;
+          if (boxes && boxes.length === end - start && boxes.length) {
+            xs.length = 0;
+            xs.push(boxes[0].rtl ? boxes[0].right : boxes[0].left);
+            for (let k = 1; k <= boxes.length; k++) xs.push(starts && !starts.has(k) ? xs[k - 1] : boxes[k - 1].rtl ? boxes[k - 1].left : boxes[k - 1].right);
+          }
+          rel.push(Object.assign({ start, end, xs, baseline: line.baseline, top: line.baseline - ascent, bottom: line.baseline + descent, size }, boxes && boxes.length === xs.length - 1 ? { boxes, rtl } : {}));
         } while (at < lineEnd);
         lineStart = lineEnd;
       });
       caretCache.set(relative, rel);
     }
     const [ax, ay] = anchorOf(lt, doc);
-    return rel.map((line) => Object.assign({}, line, { xs: line.xs.map((x) => x + ax), baseline: line.baseline + ay, top: line.top + ay, bottom: line.bottom + ay }));
+    return rel.map((line) => Object.assign({}, line, { xs: line.xs.map((x) => x + ax), baseline: line.baseline + ay, top: line.top + ay, bottom: line.bottom + ay }, line.boxes ? { boxes: line.boxes.map((box) => Object.assign({}, box, { left: box.left + ax, right: box.right + ax })) } : {}));
   };
 
   /* ------------------------------ text on a surface ----------------------------- */
