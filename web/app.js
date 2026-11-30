@@ -140,6 +140,9 @@
     alignMiddleDown: SVG('<path d="M18 4v16M14 7v10M10 4v16M6 7v10"/>'),
     alignBottom: SVG('<path d="M18 4v16M14 10v10M10 4v16M6 10v10"/>'),
     alignAcross: SVG('<rect x="4" y="4" width="16" height="16"/><path d="M10 8v8M14 8v8"/>'),
+    textWidth: SVG('<path d="M6 5V3h12v2M12 3v11M10 14h4"/><path d="M3 20h18M6 17l-3 3 3 3M18 17l3 3-3 3"/>'),
+    textHeight: SVG('<path d="M3 6V4h11v2M8.500 4v14M6.500 18h4"/><path d="M20 3v18M17 6l3-3 3 3M17 18l3 3 3-3"/>'),
+    textHorizontal: SVG('<path d="M5 7V5h14v2M12 5v14M9.500 19h5"/>'),
     textVertical: SVG('<path d="M4 6V4h9v2M8.500 4v12M6.500 16h4"/><path d="M18 5v14M15 16l3 3 3-3"/>'),
     modeNew: SVG('<rect x="5" y="5" width="14" height="14"/>'),
     modeAdd: SVG('<rect x="4" y="4" width="11" height="11"/><rect x="9" y="9" width="11" height="11"/>'),
@@ -5340,6 +5343,7 @@
     // Pressed, the button leaves the focus where it is: in the text being typed, too
     orientation.addEventListener("pointerdown", (event) => event.preventDefault());
     aligns.appendChild(orientation);
+    const alignButtons = [];
     // A vertical text's lines run down: they are aligned at the top, the middle or the bottom
     (vertical
       ? [["left", "alignTop", "Align top", "Shift+Cmd+L"], ["center", "alignMiddleDown", "Centre", "Shift+Cmd+C"], ["right", "alignBottom", "Align bottom", "Shift+Cmd+R"]]
@@ -5347,11 +5351,12 @@
       const button = iconButton(icon, `${T(title)} (${keyLabel(keys)})`, (paragraph.alignment || (layer || !vertical ? "center" : "left")) === value, () => applyTextPatch(null, { alignment: value }));
       if (!index) button.classList.add("obar__gap");
       aligns.appendChild(button);
+      alignButtons.push(button);
     });
     // Point text has no box: there, the button only says what the next box will do
     const inBox = layer && inBoxOf(layer);
     const centred = (inBox ? inBox.verticalAlign || "top" : d.verticalAlign) === "center";
-    const middle = iconButton(vertical ? "alignAcross" : "alignMiddle", T(vertical ? "Centre the text horizontally in its box" : "Centre the text vertically in its box"), centred, () => {
+    const toggleCentred = () => {
       const value = centred ? "top" : "center";
       d.verticalAlign = value;
       try {
@@ -5365,7 +5370,8 @@
       characterKey = "";
       renderOptions();
       renderCharacter();
-    });
+    };
+    const middle = iconButton(vertical ? "alignAcross" : "alignMiddle", T(vertical ? "Centre the text horizontally in its box" : "Centre the text vertically in its box"), centred, toggleCentred);
     middle.classList.add("obar__gap");
     aligns.appendChild(middle);
     const surface = iconButton("warp", T("Perspective"), Boolean(layer && layer.warp), () => enterSurface(activeTexts()[0]));
@@ -5394,7 +5400,9 @@
       if (texts.some((item) => item.raster && Fonts.isMissing(item.params.layerText.textStyleRange[0].textStyle.fontPostScriptName))) toast(T("This text's font is missing: it will be drawn with another font."), true);
       ops.setTextAntiAlias(texts.map((item) => item.id), antiAlias.value);
     });
-    return { family, faces, size, sizeBox, color, aligns, antiAlias, style, layer, compact, host };
+    // Its pieces one by one too, for the Character panel, which sets them out in its own way
+    const parts = { orientation, alignButtons, middle, centred, toggleCentred, surface, warped };
+    return { family, faces, size, sizeBox, color, aligns, antiAlias, style, layer, compact, host, parts };
   };
 
   // At the end of the bar with every tool. It gives focus back, or holding Space to pan
@@ -12775,6 +12783,15 @@
   };
 
   let characterKey = "";
+  // The Character panel's folded sections that are open: Fine Typography, Effects
+  const STORE_CHARACTER_OPEN = "typer.web.characterOpen";
+  const characterOpen = (() => {
+    try {
+      return JSON.parse(window.localStorage.getItem(STORE_CHARACTER_OPEN) || "{}") || {};
+    } catch (error) {
+      return {};
+    }
+  })();
   const renderCharacter = () => {
     const host = ui.character;
     if (scrubbing) return;
@@ -12795,12 +12812,68 @@
     }
     const c = textControls(host, false);
     const style = c.style;
+    const paragraphText = isParagraph(layer);
+    const verticalText = PS.verticalOf(layer.params.layerText);
+    // What the text is, first: point or paragraph, across or down. Each converts the selected
+    // texts, as Type > Convert to Paragraph Text and Vertical Text do. The rest of the panel
+    // then only shows what that kind of text has.
+    const kindRow = document.createElement("div");
+    kindRow.className = "character__row wide character__kind";
+    const texts = activeTexts();
+    const allParagraph = texts.every(isParagraph);
+    const allPoint = texts.every((item) => !isParagraph(item));
+    const segment = (choices) => {
+      const group = document.createElement("div");
+      group.className = "character__seg";
+      group.setAttribute("role", "group");
+      choices.forEach(({ text, icon, title, on, action }) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = on ? "is-on" : "";
+        if (icon) button.innerHTML = ICON[icon];
+        else button.textContent = text;
+        button.title = title;
+        button.setAttribute("aria-label", title);
+        button.setAttribute("aria-pressed", String(Boolean(on)));
+        // Pressed, it leaves the focus where it is: in the text being typed, too
+        button.addEventListener("pointerdown", (event) => event.preventDefault());
+        button.addEventListener("click", () => {
+          if (!on) action();
+        });
+        group.appendChild(button);
+      });
+      return group;
+    };
+    const convert = (toParagraph) => {
+      activeTexts().forEach((item) => {
+        if (isParagraph(item) !== toParagraph) ops.convertText(item.id);
+      });
+      characterKey = "";
+      renderCharacter();
+    };
+    const kind = segment([
+      { text: T("Point"), title: T("Convert to Point Text"), on: allPoint, action: () => convert(false) },
+      { text: T("Paragraph"), title: T("Convert to Paragraph Text"), on: allParagraph, action: () => convert(true) },
+    ]);
+    kind.classList.add("character__seg--grow");
+    const verticalKeys = keyLabel(setupKeysOf("Vertical Text"));
+    const way = segment([
+      { icon: "textHorizontal", title: T("Horizontal"), on: !verticalShown(), action: () => setVerticalText(false) },
+      { icon: "textVertical", title: verticalKeys ? `${T("Vertical Text")} (${verticalKeys})` : T("Vertical Text"), on: verticalShown(), action: () => setVerticalText(true) },
+    ]);
+    kindRow.append(kind, way);
+    host.appendChild(kindRow);
     c.family.classList.remove("obar__wide");
     c.family.classList.add("wide");
     c.family.style.width = "100%";
-    c.faces.classList.add("wide");
-    c.faces.style.width = "100%";
-    host.append(c.family, c.faces);
+    host.append(c.family);
+    // Its face, and beside it the colour of its letters
+    const faceRow = document.createElement("div");
+    faceRow.className = "character__row wide character__face";
+    c.faces.style.flex = "1";
+    c.faces.style.minWidth = "0";
+    faceRow.append(c.faces, c.color);
+    host.append(faceRow);
     if (Fonts.isMissing(style.fontPostScriptName)) {
       const warn = document.createElement("p");
       warn.className = "character__warn";
@@ -12820,92 +12893,60 @@
     const leading = leadingField(layer, style);
     // Dragged on its name, as Size, from what Auto gives when it is on
     host.append(scrubbed(T("Leading"), leading.input, leading.box, { from: leading.from, step: leading.step }));
-    // Under the size it acts on, for paragraph text only. Off, as in Photoshop: the box stays when
-    // the size changes, and the lines break again inside it. On, the box follows the size, as a
-    // point text's lines do
-    if (isParagraph(layer)) {
-      const followsRow = document.createElement("div");
-      followsRow.className = "character__row wide";
+    const formatRow = document.createElement("div");
+    formatRow.className = "character__row wide";
+    const letters = document.createElement("span");
+    letters.className = "obar__group";
+    letters.append(boldToggle(style),
+      iconTextToggle("I", T("Faux italic"), style.syntheticItalic, () => applyTextPatch({ syntheticItalic: !style.syntheticItalic })),
+      // In capitals by the text's language, as in Photoshop: the letters typed stay as they are
+      iconTextToggle("TT", T("All Caps"), style.fontCaps === "allCaps", () => patchTypography({ fontCaps: style.fontCaps === "allCaps" ? "normal" : "allCaps" })));
+    const lines = document.createElement("span");
+    lines.className = "obar__group";
+    c.parts.alignButtons.forEach((button) => button.classList.remove("obar__gap"));
+    lines.append(...c.parts.alignButtons);
+    formatRow.append(letters, lines);
+    host.appendChild(formatRow);
+    // What only a box has: its size following the letters', words cut at the end of a line,
+    // the text in its middle. A point text has its own lines, and nothing of the kind.
+    const boxOf = (title) => {
+      const box = document.createElement("div");
+      box.className = "character__box wide";
+      const cap = document.createElement("div");
+      cap.className = "character__cap";
+      cap.textContent = title;
+      box.appendChild(cap);
+      host.appendChild(box);
+      return box;
+    };
+    if (paragraphText) {
+      const box = boxOf(T("Text Box"));
+      // Off, as in Photoshop: the box stays when the size changes, and the lines break again
+      // inside it. On, the box follows the size, as a point text's lines do
       const follows = checkbox(T("Scale text box with size"), Boolean(app.textDefaults.boxFollowsSize), (on) => {
         app.textDefaults.boxFollowsSize = on;
         keepSettings();
       });
       follows.title = T("A paragraph text's box grows or shrinks with its size, around its middle, and keeps its lines, as point text does. Off: the box stays and the text breaks again inside it, as in Photoshop.");
-      followsRow.appendChild(follows);
-      host.appendChild(followsRow);
+      const hyphenate = checkbox(T("Hyphenate"), hyphenates(layer), (on) => setHyphenate(on));
+      const hyphenKeys = keyLabel(setupKeysOf("Hyphenate"));
+      hyphenate.title = T("Cuts long words at the end of a line, with a hyphen, by the rules of the text's language.") + (hyphenKeys ? ` (${hyphenKeys})` : "");
+      const centred = checkbox(T("Centre in the box"), c.parts.centred, () => c.parts.toggleCentred());
+      centred.title = T(verticalText ? "Centre the text horizontally in its box" : "Centre the text vertically in its box");
+      box.append(follows, hyphenate, centred);
     }
-    const aaRow = labelled("aa", c.antiAlias);
-    aaRow.classList.add("wide");
-    host.append(aaRow);
-    const tracking = numberInput(style.tracking || 0, -1000, 2000, (value) => applyTextPatch({ tracking: value }, null, "tracking"));
-    host.append(scrubbed(T("Tracking"), tracking, withSteps(tracking, 10)));
-    const width = numberInput(style.horizontalScale === undefined ? 100 : style.horizontalScale, 10, 500, (value) => applyTextPatch({ horizontalScale: value }, null, "scale"));
-    host.append(scrubbed(T("Width %"), width, withSteps(width)));
-    const language = document.createElement("select");
-    PS.TEXT_LANGUAGES.forEach(([value, , name]) => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = name;
-      language.appendChild(option);
-    });
-    language.value = style.textLanguage || app.textDefaults.language;
-    language.addEventListener("change", () => {
-      patchTypography({ textLanguage: language.value });
-      const edited = editing && app.doc && app.doc.state.layers.find((item) => item.id === editing.id);
-      if (edited) languageToEditor(edited);
-    });
-    const languageRow = labelled(T("Language"), language);
-    languageRow.style.flex = "1";
-    const typography = document.createElement("div");
-    typography.className = "character__row wide";
-    // Contextual alternates, as Photoshop's: the letters a font draws another way by what stands
-    // around them, as a comic font's capital I, with crossbars only where it stands alone
-    const alternates = iconTextToggle("", T("Contextual alternates (crossbar I)"), style.contextualLigatures !== false, () => patchTypography({ contextualLigatures: style.contextualLigatures === false }));
-    alternates.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5h8M12 5.5v13M8 18.5h8"/></svg>';
-    typography.append(languageRow, iconTextToggle("fi", T("Standard ligatures"), style.ligature !== false, () => patchTypography({ ligature: style.ligature === false })), alternates);
-    host.appendChild(typography);
-    const hyphenRow = document.createElement("div");
-    hyphenRow.className = "character__row wide";
-    const hyphenate = checkbox(T("Hyphenate"), isParagraph(layer) && hyphenates(layer), (on) => setHyphenate(on));
-    hyphenate.querySelector("input").disabled = !isParagraph(layer);
-    const hyphenKeys = keyLabel(setupKeysOf("Hyphenate"));
-    hyphenate.title = (isParagraph(layer) ? T("Cuts long words at the end of a line, with a hyphen, by the rules of the text's language.") : T("Hyphenation only cuts the words of paragraph text.")) + (hyphenKeys ? ` (${hyphenKeys})` : "");
-    hyphenRow.appendChild(hyphenate);
-    // A point text has its lines as they were typed or fitted in their bubble: say so
-    // beside the greyed box rather than only in its tooltip
-    if (!isParagraph(layer)) {
-      const why = document.createElement("span");
-      why.className = "character__label";
-      why.textContent = T("Point text keeps its own lines");
-      why.title = T("Its lines stay as they are. With Hyphenate new paragraph text on in Settings, TypeR cuts long words when it fits new text in a bubble.");
-      // Under the box when the panel is too narrow for both
-      hyphenRow.style.flexWrap = "wrap";
-      hyphenRow.appendChild(why);
-    }
-    host.appendChild(hyphenRow);
     // What only a vertical text has, as Photoshop's Character panel menu: its Latin letters and
     // digits upright one under the other (Standard Vertical Roman Alignment) or lying on their
     // side, and the selected characters side by side in the line (Tate-Chu-Yoko)
-    if (PS.verticalOf(layer.params.layerText)) {
-      const way = style.baselineDirection || "withStream";
-      const downRow = document.createElement("div");
-      downRow.className = "character__row wide";
-      const roman = checkbox(T("Standard Vertical Roman Alignment"), way !== "rotated", (on) => patchTypography({ baselineDirection: on ? "withStream" : "rotated" }));
+    if (verticalText) {
+      const box = boxOf(T("Vertical Text"));
+      const down = style.baselineDirection || "withStream";
+      const roman = checkbox(T("Standard Vertical Roman Alignment"), down !== "rotated", (on) => patchTypography({ baselineDirection: on ? "withStream" : "rotated" }));
       roman.title = T("Latin letters and digits stand upright, one under the other. Off: they lie on their side.");
-      const across = checkbox(T("Tate-Chu-Yoko"), way === "cross", (on) => patchTypography({ baselineDirection: on ? "cross" : "withStream" }));
+      const across = checkbox(T("Tate-Chu-Yoko"), down === "cross", (on) => patchTypography({ baselineDirection: on ? "cross" : "withStream" }));
       across.title = T("The selected characters are set side by side in the line, as a number of two digits. TypeR already does it for two digits, or two of ! and ?, on their own.");
-      downRow.style.flexWrap = "wrap";
-      downRow.append(roman, across);
-      host.appendChild(downRow);
+      box.append(roman, across);
     }
-    const row = document.createElement("div");
-    row.className = "character__row wide";
-    row.append(c.color, c.aligns,
-      boldToggle(style),
-      iconTextToggle("I", T("Faux italic"), style.syntheticItalic, () => applyTextPatch({ syntheticItalic: !style.syntheticItalic })),
-      // In capitals by the text's language, as in Photoshop: the letters typed stay as they are
-      iconTextToggle("TT", T("All Caps"), style.fontCaps === "allCaps", () => patchTypography({ fontCaps: style.fontCaps === "allCaps" ? "normal" : "allCaps" })));
-    host.appendChild(row);
     const stroke = layer.stroke && layer.stroke.enabled ? layer.stroke : null;
     const strokeRow = document.createElement("div");
     strokeRow.className = "character__row wide";
@@ -12973,6 +13014,103 @@
       outerRow.appendChild(remove);
       host.appendChild(outerRow);
     }
+    // The language its words are cut and checked by, its ligatures and how its edges are drawn
+    const language = document.createElement("select");
+    PS.TEXT_LANGUAGES.forEach(([value, , name]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = name;
+      language.appendChild(option);
+    });
+    language.value = style.textLanguage || app.textDefaults.language;
+    language.addEventListener("change", () => {
+      patchTypography({ textLanguage: language.value });
+      const edited = editing && app.doc && app.doc.state.layers.find((item) => item.id === editing.id);
+      if (edited) languageToEditor(edited);
+    });
+    const languageRow = labelled(T("Language"), language);
+    languageRow.style.flex = "1";
+    const typography = document.createElement("div");
+    typography.className = "character__row wide";
+    // Contextual alternates, as Photoshop's: the letters a font draws another way by what stands
+    // around them, as a comic font's capital I, with crossbars only where it stands alone
+    const alternates = iconTextToggle("", T("Contextual alternates (crossbar I)"), style.contextualLigatures !== false, () => patchTypography({ contextualLigatures: style.contextualLigatures === false }));
+    alternates.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5h8M12 5.5v13M8 18.5h8"/></svg>';
+    typography.append(languageRow, iconTextToggle("fi", T("Standard ligatures"), style.ligature !== false, () => patchTypography({ ligature: style.ligature === false })), alternates);
+    host.appendChild(typography);
+    // How its edges are drawn, and beside it its letters' width and height, each named by its
+    // icon as in Photoshop's Character panel (its name in the tooltip)
+    const aaRow = labelled("aa", c.antiAlias);
+    aaRow.title = T("Anti-aliasing method");
+    const width = numberInput(style.horizontalScale === undefined ? 100 : style.horizontalScale, 10, 500, (value) => applyTextPatch({ horizontalScale: value }, null, "scale"));
+    const height = numberInput(style.verticalScale === undefined ? 100 : style.verticalScale, 10, 500, (value) => applyTextPatch({ verticalScale: value }, null, "scale"));
+    const scaled = (name, icon, input) => {
+      const label = scrubbed(name, input, withSteps(input));
+      label.firstChild.innerHTML = ICON[icon];
+      label.firstChild.classList.add("character__icon");
+      label.firstChild.title = `${name}. ${label.firstChild.title}`;
+      input.setAttribute("aria-label", name);
+      input.title = name;
+      return label;
+    };
+    const edgeRow = document.createElement("div");
+    edgeRow.className = "character__row wide character__edges";
+    edgeRow.append(aaRow, scaled(T("Width %"), "textWidth", width), scaled(T("Height %"), "textHeight", height));
+    host.append(edgeRow);
+    // What is set less often, folded under a name that says what it holds once changed. Open or
+    // folded, each stays so from one text to the next.
+    const section = (id, title, summary) => {
+      const open = Boolean(characterOpen[id]);
+      const wrap = document.createElement("div");
+      wrap.className = "character__sec wide" + (open ? " is-open" : "");
+      const head = document.createElement("button");
+      head.type = "button";
+      head.className = "character__sec-head";
+      head.setAttribute("aria-expanded", String(open));
+      const name = document.createElement("span");
+      name.textContent = title;
+      const sum = document.createElement("span");
+      sum.className = "character__sum" + (summary ? " is-set" : "");
+      sum.textContent = summary;
+      head.append(name, sum);
+      const body = document.createElement("div");
+      body.className = "character__sec-body";
+      head.addEventListener("click", () => {
+        characterOpen[id] = !wrap.classList.contains("is-open");
+        wrap.classList.toggle("is-open", characterOpen[id]);
+        head.setAttribute("aria-expanded", String(characterOpen[id]));
+        try {
+          window.localStorage.setItem(STORE_CHARACTER_OPEN, JSON.stringify(characterOpen));
+        } catch (error) {
+          console.warn("TypeR web: could not keep the Character panel's sections", error);
+        }
+      });
+      wrap.append(head, body);
+      host.appendChild(wrap);
+      return body;
+    };
+    const tracking = numberInput(style.tracking || 0, -1000, 2000, (value) => applyTextPatch({ tracking: value }, null, "tracking"));
+    const perPoint = typePixelsPerPoint();
+    const shift = Math.round((style.impliedBaselineShift !== undefined ? style.impliedBaselineShift : style.baselineShift || 0) * perPoint * 100) / 100;
+    const baseline = numberInput(shift, Math.round(-1000 * perPoint), Math.round(1000 * perPoint), (value) => applyTextPatch({ baselineShift: value / perPoint }, null, "baseline"));
+    baseline.title = `${T("Baseline shift")} (${typeUnitName()})`;
+    const kerning = kerningField(layer);
+    // Folded, it says what isn't as a new text has it
+    const changed = [];
+    if (style.tracking) changed.push(`${T("Tracking")} ${style.tracking}`);
+    if (kerningShown(layer) !== "metrics") changed.push(`${T("Kerning")} ${kerning.input.value}`);
+    if (shift) changed.push(`${T("Baseline")} ${shift}`);
+    const fine = section("fine", T("Fine Typography"), changed.join(" · "));
+    fine.append(scrubbed(T("Tracking"), tracking, withSteps(tracking, 10)), scrubbed(T("Baseline"), baseline, withSteps(baseline)));
+    const kerningRow = labelled(T("Kerning"), kerning.box);
+    wheelChanges(kerningRow, kerning.input, kerning.step);
+    kerningRow.classList.add("wide");
+    fine.append(kerningRow);
+    // Layer Style, Perspective and Warp Text: what is done to the text as a whole
+    const effectsOn = inSfx(layer) ? [] : FX_PANES.filter(([name]) => name !== "blending" && name !== "stroke" && fxIsOn(layer, name)).map(([name]) => fxLabel(name));
+    if (layer.warp) effectsOn.push(T("Perspective"));
+    if (layer.envelope) effectsOn.push(T("Warp Text"));
+    const effectsBody = section("effects", T("Effects"), effectsOn.join(" · "));
     // Layer Style: the shadows, glows and overlays, a dot for each one on. Also how a touch
     // screen gets there, which has no menu on the layers.
     if (!inSfx(layer)) {
@@ -12996,19 +13134,21 @@
       // On the last effect that is on, or the drop shadow: the stroke has its row above
       const effects = on.filter(([name]) => name !== "stroke");
       style.addEventListener("click", () => openLayerStyle(effects.length ? effects[effects.length - 1][0] : "dropShadow"));
-      host.appendChild(style);
+      effectsBody.appendChild(style);
     }
-    const height = numberInput(style.verticalScale === undefined ? 100 : style.verticalScale, 10, 500, (value) => applyTextPatch({ verticalScale: value }, null, "scale"));
-    host.append(scrubbed(T("Height %"), height, withSteps(height)));
-    const perPoint = typePixelsPerPoint();
-    const baseline = numberInput(Math.round((style.impliedBaselineShift !== undefined ? style.impliedBaselineShift : style.baselineShift || 0) * perPoint * 100) / 100, Math.round(-1000 * perPoint), Math.round(1000 * perPoint), (value) => applyTextPatch({ baselineShift: value / perPoint }, null, "baseline"));
-    baseline.title = `${T("Baseline shift")} (${typeUnitName()})`;
-    host.append(scrubbed(T("Baseline"), baseline, withSteps(baseline)));
-    const kerning = kerningField(layer);
-    const kerningRow = labelled(T("Kerning"), kerning.box);
-    wheelChanges(kerningRow, kerning.input, kerning.step);
-    kerningRow.classList.add("wide");
-    host.append(kerningRow);
+    const shapeRow = document.createElement("div");
+    shapeRow.className = "character__row wide";
+    [[c.parts.warped, T("Warp Text"), warpTextItem.keys], [c.parts.surface, T("Perspective"), ""]].forEach(([source, name, keys]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn--small character__grow";
+      button.textContent = name;
+      if (keys) button.title = `${name} (${keyLabel(keys)})`;
+      button.disabled = source.disabled;
+      button.addEventListener("click", () => source.click());
+      shapeRow.appendChild(button);
+    });
+    effectsBody.appendChild(shapeRow);
   };
   // The layer loses Photoshop's own pixels: without its font, it comes back looking different
   const patchTypography = (patch) => {
