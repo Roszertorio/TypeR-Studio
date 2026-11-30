@@ -142,7 +142,9 @@
     alignAcross: SVG('<rect x="4" y="4" width="16" height="16"/><path d="M10 8v8M14 8v8"/>'),
     textWidth: SVG('<path d="M6 5V3h12v2M12 3v11M10 14h4"/><path d="M3 20h18M6 17l-3 3 3 3M18 17l3 3-3 3"/>'),
     textHeight: SVG('<path d="M3 6V4h11v2M8.500 4v14M6.500 18h4"/><path d="M20 3v18M17 6l3-3 3 3M17 18l3 3 3-3"/>'),
-    textHorizontal: SVG('<path d="M5 7V5h14v2M12 5v14M9.500 19h5"/>'),
+    // Lines of text running across, or down from the right: the Character panel's orientation
+    linesAcross: SVG('<path d="M5 9h14M5 15h9"/>'),
+    linesDown: SVG('<path d="M15 5v14M9 5v9"/>'),
     textVertical: SVG('<path d="M4 6V4h9v2M8.500 4v12M6.500 16h4"/><path d="M18 5v14M15 16l3 3 3-3"/>'),
     modeNew: SVG('<rect x="5" y="5" width="14" height="14"/>'),
     modeAdd: SVG('<rect x="4" y="4" width="11" height="11"/><rect x="9" y="9" width="11" height="11"/>'),
@@ -12904,8 +12906,8 @@
     kind.classList.add("character__seg--grow");
     const verticalKeys = keyLabel(setupKeysOf("Vertical Text"));
     const way = segment([
-      { icon: "textHorizontal", title: T("Horizontal"), on: !verticalShown(), action: () => setVerticalText(false) },
-      { icon: "textVertical", title: verticalKeys ? `${T("Vertical Text")} (${verticalKeys})` : T("Vertical Text"), on: verticalShown(), action: () => setVerticalText(true) },
+      { icon: "linesAcross", title: T("Horizontal"), on: !verticalShown(), action: () => setVerticalText(false) },
+      { icon: "linesDown", title: verticalKeys ? `${T("Vertical Text")} (${verticalKeys})` : T("Vertical Text"), on: verticalShown(), action: () => setVerticalText(true) },
     ]);
     kindRow.append(kind, way);
     host.appendChild(kindRow);
