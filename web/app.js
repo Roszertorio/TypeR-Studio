@@ -146,6 +146,8 @@
     linesAcross: SVG('<path d="M5 9h14M5 15h9"/>'),
     linesDown: SVG('<path d="M15 5v14M9 5v9"/>'),
     textVertical: SVG('<path d="M4 6V4h9v2M8.500 4v12M6.500 16h4"/><path d="M18 5v14M15 16l3 3 3-3"/>'),
+    // A pilcrow with an arrow to the left under it: Right-to-Left Paragraph
+    textRtl: SVG('<path d="M13 3v11M17 3v11M18 3h-7.500a3.500 3.500 0 0 0 0 7H13"/><path d="M20 19H4M7 16l-3 3 3 3"/>'),
     modeNew: SVG('<rect x="5" y="5" width="14" height="14"/>'),
     modeAdd: SVG('<rect x="4" y="4" width="11" height="11"/><rect x="9" y="9" width="11" height="11"/>'),
     modeSub: SVG('<path d="M4 4h11v5H9v6H4Z"/><rect x="9" y="9" width="11" height="11" stroke-dasharray="2 2"/>'),
@@ -13004,6 +13006,20 @@
     c.parts.alignButtons.forEach((button) => button.classList.remove("obar__gap"));
     lines.append(...c.parts.alignButtons);
     formatRow.append(letters, lines);
+    // Which way its paragraphs run, as Photoshop's Paragraph panel says: only where it counts,
+    // in a text with Arabic or Hebrew letters, or one set to run from right to left
+    const typed = activeTexts();
+    if (!verticalText && typed.some((item) => PS.hasRightToLeft(item.params.layerText.textKey) || PS.textDirectionOf(item.params.layerText) === "rtl")) {
+      const rtl = typed.some((item) => PS.textDirectionOf(item.params.layerText) === "rtl");
+      const way = document.createElement("span");
+      way.className = "obar__group";
+      const button = iconButton("textRtl", T("Right-to-Left Paragraph"), rtl, () => applyTextPatch(null, { directionType: rtl ? "dirLeftToRight" : "dirRightToLeft" }));
+      button.title = `${T("Right-to-Left Paragraph")}: ${T("its lines read from right to left, with their punctuation at the end on the left. Off: from left to right.")}`;
+      // Pressed, it leaves the focus where it is: in the text being typed, too
+      button.addEventListener("pointerdown", (event) => event.preventDefault());
+      way.appendChild(button);
+      formatRow.appendChild(way);
+    }
     host.appendChild(formatRow);
     // What only a box has: its size following the letters', words cut at the end of a line,
     // the text in its middle. A point text has its own lines, and nothing of the kind.
