@@ -12820,6 +12820,20 @@
     const leading = leadingField(layer, style);
     // Dragged on its name, as Size, from what Auto gives when it is on
     host.append(scrubbed(T("Leading"), leading.input, leading.box, { from: leading.from, step: leading.step }));
+    // Under the size it acts on, for paragraph text only. Off, as in Photoshop: the box stays when
+    // the size changes, and the lines break again inside it. On, the box follows the size, as a
+    // point text's lines do
+    if (isParagraph(layer)) {
+      const followsRow = document.createElement("div");
+      followsRow.className = "character__row wide";
+      const follows = checkbox(T("Scale text box with size"), Boolean(app.textDefaults.boxFollowsSize), (on) => {
+        app.textDefaults.boxFollowsSize = on;
+        keepSettings();
+      });
+      follows.title = T("A paragraph text's box grows or shrinks with its size, around its middle, and keeps its lines, as point text does. Off: the box stays and the text breaks again inside it, as in Photoshop.");
+      followsRow.appendChild(follows);
+      host.appendChild(followsRow);
+    }
     const aaRow = labelled("aa", c.antiAlias);
     aaRow.classList.add("wide");
     host.append(aaRow);
@@ -12857,17 +12871,6 @@
     const hyphenKeys = keyLabel(setupKeysOf("Hyphenate"));
     hyphenate.title = (isParagraph(layer) ? T("Cuts long words at the end of a line, with a hyphen, by the rules of the text's language.") : T("Hyphenation only cuts the words of paragraph text.")) + (hyphenKeys ? ` (${hyphenKeys})` : "");
     hyphenRow.appendChild(hyphenate);
-    // Off, as in Photoshop: a paragraph text's box stays when its size changes, and its lines
-    // break again inside it. On, the box follows the size, as a point text's lines do
-    if (isParagraph(layer)) {
-      const follows = checkbox(T("Box Follows Size"), Boolean(app.textDefaults.boxFollowsSize), (on) => {
-        app.textDefaults.boxFollowsSize = on;
-        keepSettings();
-      });
-      follows.title = T("A paragraph text's box grows or shrinks with its size, around its middle, and keeps its lines, as point text does. Off: the box stays and the text breaks again inside it, as in Photoshop.");
-      hyphenRow.style.flexWrap = "wrap";
-      hyphenRow.appendChild(follows);
-    }
     // A point text has its lines as they were typed or fitted in their bubble: say so
     // beside the greyed box rather than only in its tooltip
     if (!isParagraph(layer)) {
