@@ -15683,8 +15683,9 @@
       if (window.showSaveFilePicker) {
         // PNG, JPEG and WebP too, as in Photoshop: the format is the one chosen in the dialog
         const images = Object.keys(IMAGE_EXTENSIONS).filter((type) => type !== "image/webp" || canWriteWebp);
-        // In the page's own folder, as in Photoshop
-        const handle = await pickIn("showSaveFilePicker", { id: "typer-save", suggestedName: name, types: [{ description: "Photoshop", accept: { "image/vnd.adobe.photoshop": [photoshopExtension(doc), ".psd", ".psb"].filter((item, at, all) => all.indexOf(item) === at) } }, ...images.map((type) => ({ description: IMAGE_LABELS[type], accept: { [type]: type === "image/jpeg" ? [".jpg", ".jpeg"] : [IMAGE_EXTENSIONS[type]] } }))] }, doc.handle && doc.handle.kind === "file" ? doc.handle : doc.beside || null);
+        // In the page's own folder, as in Photoshop. Without "All files", the name's extension
+        // follows the format picked in the dialog (macOS keeps the typed one otherwise).
+        const handle = await pickIn("showSaveFilePicker", { id: "typer-save", excludeAcceptAllOption: true, suggestedName: name, types: [{ description: "Photoshop", accept: { "image/vnd.adobe.photoshop": [photoshopExtension(doc), ".psd", ".psb"].filter((item, at, all) => all.indexOf(item) === at) } }, ...images.map((type) => ({ description: IMAGE_LABELS[type], accept: { [type]: type === "image/jpeg" ? [".jpg", ".jpeg"] : [IMAGE_EXTENSIONS[type]] } }))] }, doc.handle && doc.handle.kind === "file" ? doc.handle : doc.beside || null);
         const image = images.find((type) => (type === "image/jpeg" ? /\.jpe?g$/i : new RegExp(`\\${IMAGE_EXTENSIONS[type]}$`, "i")).test(handle.name));
         if (image) return saveImageCopy(doc, handle, image);
         const note = savingNote(doc, block);
