@@ -2317,7 +2317,7 @@
         { id: "name", label: T("Name"), value: action ? ATN.displayName(action.name) : numbered("Action {n}", current.actions.map((one) => one.name)) },
         { id: "set", label: TL("Actions:Set", "Set"), value: String(sets.indexOf(current)), options: sets.map((set, at) => [String(at), ATN.displayName(set.name)]) },
         // Its button's colour in Button Mode
-        { id: "color", label: T("Color"), value: String(action ? action.colorIndex | 0 : 0), options: ACTION_COLORS.map(([name], at) => [String(at), T(name)]) },
+        { id: "color", label: T("Colour"), value: String(action ? action.colorIndex | 0 : 0), options: ACTION_COLORS.map(([name], at) => [String(at), T(name)]) },
       ],
       ready: (inputs) => {
         inputs.set.closest("label").after(...keys.nodes);
