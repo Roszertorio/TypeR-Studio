@@ -992,6 +992,12 @@
         needDoc();
         const c = given || pick();
         const color = { r: Math.round(c.r), g: Math.round(c.g), b: Math.round(c.b) };
+        // On a text layer, Photoshop gives the letters the colour
+        const last = activeIds().pop();
+        if (last && layerById(last) && layerById(last).kind === "text") {
+          ops.setTextStyle(activeIds().filter((id) => layerById(id) && layerById(id).kind === "text"), { color: { red: color.r, green: color.g, blue: color.b } }, null);
+          return;
+        }
         // Without a selection, Photoshop fills the whole layer
         const whole = !doc().state.selection;
         if (whole) ops.selectAll();

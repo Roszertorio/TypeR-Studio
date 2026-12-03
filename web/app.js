@@ -17251,10 +17251,14 @@
     render();
   };
 
+  // Fill with the Foreground or Background Colour: on a text layer, as in Photoshop, the
+  // letters take the colour, whatever the selection
+  const fillsTexts = () => !maskPainting() && Boolean(activeLayer()) && activeLayer().kind === "text";
   const fillSelectionCheck = (color) => {
     const painting = maskPainting();
     if (painting && painting.target === "vector") toast(T("This is a vector mask: rasterize it to paint on it (Layer > Vector Mask > Rasterize)."));
     else if (painting) ops.fillMask(painting.target, painting.id, PS.grayOf(color));
+    else if (fillsTexts()) applyTextPatch({ color }, null, null);
     else if (!ops.fillSelection(color)) toast(T("Select a pixel layer first."));
   };
 
@@ -20349,8 +20353,8 @@
       null,
       { label: "Cut", keys: "Cmd+X", enabled: canCut, browserWhenOff: true, action: cutSelection },
       { label: "Copy", keys: "Cmd+C", enabled: hasDoc, browserWhenOff: true, action: copySelection },
-      { label: "Fill with Foreground Colour", keys: "Alt+Backspace", enabled: () => hasSelection() || Boolean(maskPainting()), action: () => fillSelectionCheck(toRgb(app.fg)) },
-      { label: "Fill with Background Colour", keys: "Cmd+Backspace", enabled: () => hasSelection() || Boolean(maskPainting()), action: () => fillSelectionCheck(toRgb(app.bg)) },
+      { label: "Fill with Foreground Colour", keys: "Alt+Backspace", enabled: () => hasSelection() || Boolean(maskPainting()) || fillsTexts(), action: () => fillSelectionCheck(toRgb(app.fg)) },
+      { label: "Fill with Background Colour", keys: "Cmd+Backspace", enabled: () => hasSelection() || Boolean(maskPainting()) || fillsTexts(), action: () => fillSelectionCheck(toRgb(app.bg)) },
       { label: "Content-Aware Fill…", keys: "Shift+Backspace", enabled: hasSelection, action: contentAwareFill },
       { label: "Generative Fill…", enabled: () => Boolean(Gen) && hasSelection(), action: openGenerative },
       ...(TextMask ? [{ label: "Remove Text on Several Pages…", enabled: hasDoc, action: startTextBatch }] : []),
