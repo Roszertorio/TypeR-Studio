@@ -20871,7 +20871,7 @@
 
   const keyLabel = (keys) => {
     if (!keys) return "";
-    const arrows = keys.replace(/ArrowRight/g, "→").replace(/ArrowLeft/g, "←").replace(/PageDown/g, "Pg↓").replace(/PageUp/g, "Pg↑");
+    const arrows = keys.replace(/ArrowRight/g, "→").replace(/ArrowLeft/g, "←").replace(/PageDown/g, "Pg↓").replace(/PageUp/g, "Pg↑").replace(/Mouse\d/g, mouseButtonName);
     if (IS_MAC) return arrows.replace(/Shift\+/g, "⇧").replace(/Alt\+/g, "⌥").replace(/Cmd\+/g, "⌘").replace(/Backspace/g, "⌫");
     return arrows.replace(/Cmd/g, "Ctrl");
   };
@@ -21037,6 +21037,17 @@
     parts.push(key);
     return parts.join("+");
   };
+  // The side buttons of a mouse take a shortcut as a key does: Back is its 4th button, Forward
+  // its 5th. The others click, and the wheel's pans.
+  const MOUSE_BUTTON_KEYS = { 3: "Mouse4", 4: "Mouse5" };
+  const mouseComboOf = (event) => {
+    const key = MOUSE_BUTTON_KEYS[event.button];
+    return key ? [event.altKey && "Alt", event.shiftKey && "Shift", isCommand(event) && "Cmd", key].filter(Boolean).join("+") : null;
+  };
+  const mouseButtonName = (part) => {
+    const button = /^Mouse(\d)$/.exec(part);
+    return button ? fill(T("Mouse {n}"), { n: button[1] }) : null;
+  };
   const RESERVED_KEYS = /^( |Spacebar|Enter|Escape|Tab|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/;
   const BROWSER_KEEPS = new Set(["Cmd+T", "Cmd+N", "Cmd+W", "Shift+Cmd+N", "Shift+Cmd+T", "Shift+Cmd+W"]);
   const keyCaps = (keys) => keys.split("+").map((part) => {
@@ -21046,7 +21057,7 @@
     if (part === "Backspace") return IS_MAC ? "⌫" : "Backspace";
     if (part === "PageDown") return "Pg↓";
     if (part === "PageUp") return "Pg↑";
-    return part;
+    return mouseButtonName(part) || part;
   });
 
   // The Shortcuts tab of the settings, in the manner of TypeR's own. Nothing counts until OK.
@@ -21273,7 +21284,11 @@
           return;
         }
         const full = comboOf(event);
-        if (!full) return;
+        if (full) record(full);
+      };
+      // The keys pressed, or a side button of the mouse
+      const record = (full) => {
+        const id = recording;
         // A button's key goes alone: Shift, Alt or Ctrl with it make a Shift-click and so on
         const combo = SHORTCUTS.find((one) => one.id === id).item.mouse === undefined ? full : full.split("+").pop();
         const said = [];
@@ -21290,7 +21305,13 @@
         stopRecording();
       };
       ui.modal.onpointerdown = (event) => {
-        if (recording && !(event.target.closest && event.target.closest(".sk__field"))) stopRecording();
+        if (!recording) return;
+        const button = mouseComboOf(event);
+        // Not for the clicks themselves, which a key can only stand in for
+        if (button && SHORTCUTS.find((one) => one.id === recording).item.mouse === undefined) {
+          event.preventDefault();
+          record(button);
+        } else if (!(event.target.closest && event.target.closest(".sk__field"))) stopRecording();
       };
     };
     render();
@@ -21404,7 +21425,9 @@
             return stop();
           }
           const combo = comboOf(event);
-          if (!combo) return;
+          if (combo) record(combo);
+        };
+        const record = (combo) => {
           value = combo;
           const said = others(combo).map((one) => fill(T("Taken from {name}."), { name: shortcutName(one.item) }));
           typerShortcutsOn(combo).forEach((one) => said.push(fill(T("TypeR uses these keys for {name}: TypeR's command runs."), { name: typerShortcutName(one.id) })));
@@ -21413,7 +21436,12 @@
           stop();
         };
         ui.modal.onpointerdown = (event) => {
-          if (recording && event.target !== field && !field.contains(event.target)) stop();
+          if (!recording) return;
+          const button = mouseComboOf(event);
+          if (button) {
+            event.preventDefault();
+            record(button);
+          } else if (event.target !== field && !field.contains(event.target)) stop();
         };
       },
       keys: () => value,
@@ -22335,6 +22363,28 @@
     if (TURN_KEYS.has(event.key)) showTypingTurn(event);
     PS.setKeys({ meta: event.metaKey, ctrl: event.ctrlKey, alt: event.altKey, shift: event.shiftKey, key: "" });
   });
+  // A side button of the mouse given a shortcut runs it as its keys would, over the page or TypeR's
+  // panel. Its own use, back or forward in the browser, would leave the page: not with it, nor in
+  // a dialog, where the settings record it for a shortcut.
+  const onMouseButton = (event) => {
+    if (!MOUSE_BUTTON_KEYS[event.button]) return;
+    const combo = mouseComboOf(event);
+    const item = allShortcuts().find((one) => one.keys === combo || one.alias === combo);
+    if (!item && !ui.modal.open) return;
+    event.preventDefault();
+    if (event.type !== "mousedown" || !item || ui.modal.open || ui.layerStyle) return;
+    if ((item.keysWhen && !item.keysWhen()) || (item.enabled && !item.enabled())) return;
+    const tool = item.entry && keyedTool(item.entry[0]);
+    const run = toolForKey((tool && TOOL_ITEMS.find((one) => one.entry[0] === tool)) || item);
+    countUse(run, "key");
+    runCommand(run);
+  };
+  const MOUSE_BUTTON_EVENTS = ["mousedown", "mouseup", "auxclick"];
+  const watchMouseButtons = (win) => {
+    MOUSE_BUTTON_EVENTS.forEach((type) => win.addEventListener(type, onMouseButton, true));
+    return () => MOUSE_BUTTON_EVENTS.forEach((type) => win.removeEventListener(type, onMouseButton, true));
+  };
+  watchMouseButtons(window);
   window.addEventListener("blur", () => {
     spacing = false;
     spring = null;
@@ -23550,6 +23600,7 @@
       },
     },
     handleKey,
+    watchMouseButtons,
     presence,
     generate: generateIn,
     showSampling,
