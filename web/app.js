@@ -5199,7 +5199,10 @@
     const retyped = (answer.typeUnit === "pixels" ? "pixels" : "points") !== (d.typeUnit === "pixels" ? "pixels" : "points");
     d.typeUnit = answer.typeUnit === "pixels" ? "pixels" : undefined;
     const step = Math.round(parseFloat(String(answer.sizeStep).replace(",", ".")) * 100) / 100;
-    if (step > 0 && step <= 100) settings.sizeStep = step;
+    if (step > 0 && step <= 100 && step !== settings.sizeStep) {
+      settings.sizeStep = step;
+      giveTyperSizeStep(step);
+    }
     keepSettings();
     if (shortcuts) shortcuts.save();
     if (generative) generative.save();
@@ -17680,7 +17683,50 @@
     }
   });
 
-  // Photoshop's steps: 2 points, and 10 with Alt. The step can be changed in the settings.
+  // The step of TypeR's − and + buttons, the field between them (1 to 99, in the type unit as
+  // here): the same step as these keys'. Each follows the other once one of them is changed;
+  // until then, Photoshop's 2 here and TypeR's 1 there.
+  const typerSizeStep = () => {
+    try {
+      const bridge = panelBridge();
+      const path = Kit.activeStoragePath();
+      const stored = JSON.parse((bridge ? bridge.getFile(path) : Kit.read(path)) || "null");
+      const step = stored && Number(stored.textSizeIncrement);
+      return Number.isInteger(step) && step >= 1 && step <= 99 ? step : null;
+    } catch (error) {
+      return null;
+    }
+  };
+  let typerSizeStepSeen = typerSizeStep();
+  const followTyperSizeStep = () => {
+    const step = typerSizeStep();
+    if (step === null || step === typerSizeStepSeen) return;
+    // Read from a panel that has just started, or from the field itself
+    const changed = typerSizeStepSeen !== null;
+    typerSizeStepSeen = step;
+    if (!changed || step === settings.sizeStep) return;
+    settings.sizeStep = step;
+    keepSettings();
+  };
+  window.addEventListener("typer-storage", followTyperSizeStep);
+  // Typed in the field, as the panel's own input reads it: the panel keeps it
+  const giveTyperSizeStep = (step) => {
+    if (!Number.isInteger(step) || step < 1 || step > 99 || step === typerSizeStep()) return;
+    const docs = [panelDoc(), ...Array.from(document.querySelectorAll("iframe"), (frame) => {
+      try {
+        return frame.contentDocument;
+      } catch (error) {
+        return null;
+      }
+    })];
+    const field = docs.map((doc) => doc && doc.querySelector(".preview-top_size-input input")).find(Boolean);
+    if (!field) return;
+    const win = field.ownerDocument.defaultView;
+    Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value").set.call(field, String(step));
+    field.dispatchEvent(new win.Event("input", { bubbles: true }));
+  };
+  // Photoshop's steps: 2 points, and 10 with Alt. The step can be changed in the settings, or in
+  // TypeR's field beside its − and + buttons.
   const stepTextSize = (direction, large) => {
     // The step is in the unit the panels show (Settings > Type units); the text's size in points
     const perPoint = typePixelsPerPoint();

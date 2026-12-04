@@ -496,7 +496,7 @@ window.TYPER_WEB_STRINGS = Object.assign(window.TYPER_WEB_STRINGS || {}, {
     "Pixels (px)": "픽셀 (px)",
     "Text sizes, leading and baseline shift are shown and typed in pixels of the page. Your texts and your styles stay as they are.": "텍스트 크기, 행간, 기준선 이동을 페이지의 픽셀로 표시하고 입력합니다. 텍스트와 스타일은 그대로 유지됩니다.",
     "Text sizes, leading and baseline shift are shown and typed in points, as in Photoshop. A point is a pixel at 72 ppi.": "텍스트 크기, 행간, 기준선 이동을 Photoshop처럼 포인트로 표시하고 입력합니다. 72 ppi에서는 1포인트가 1픽셀입니다.",
-    "How much Ctrl + Shift + < and > change the size of the text. With Alt, five times as much.": "Ctrl + Shift + < 와 > 로 텍스트 크기가 바뀌는 정도입니다. Alt를 누르면 다섯 배입니다.",
+    "How much Ctrl + Shift + < and > change the size of the text, as TypeR's − and + buttons do: change one step and the other follows. With Alt, five times as much.": "Ctrl + Shift + < 와 > 로 텍스트 크기가 바뀌는 정도로, TypeR의 − 와 + 버튼도 같습니다. 한쪽을 바꾸면 다른 쪽도 따라갑니다. Alt를 누르면 다섯 배입니다.",
     "Hyphenation only cuts the words of paragraph text.": "하이픈 넣기는 단락 텍스트의 단어만 나눕니다.",
     "New paragraph text will be hyphenated.": "새 단락 텍스트에 하이픈이 들어갑니다.",
     "New paragraph text won't be hyphenated.": "새 단락 텍스트에 하이픈이 들어가지 않습니다.",

@@ -496,7 +496,7 @@ window.TYPER_WEB_STRINGS = Object.assign(window.TYPER_WEB_STRINGS || {}, {
     "Pixels (px)": "像素 (px)",
     "Text sizes, leading and baseline shift are shown and typed in pixels of the page. Your texts and your styles stay as they are.": "文本大小、行距和基线偏移以页面的像素显示和输入。你的文本和样式保持不变。",
     "Text sizes, leading and baseline shift are shown and typed in points, as in Photoshop. A point is a pixel at 72 ppi.": "文本大小、行距和基线偏移以点显示和输入，与 Photoshop 相同。在 72 ppi 下，1 点等于 1 像素。",
-    "How much Ctrl + Shift + < and > change the size of the text. With Alt, five times as much.": "Ctrl + Shift + < 和 > 每次改变文本大小的量。按住 Alt 时为五倍。",
+    "How much Ctrl + Shift + < and > change the size of the text, as TypeR's − and + buttons do: change one step and the other follows. With Alt, five times as much.": "Ctrl + Shift + < 和 > 每次改变文本大小的量，与 TypeR 的 − 和 + 按钮相同：改动其中一个，另一个随之改变。按住 Alt 时为五倍。",
     "Hyphenation only cuts the words of paragraph text.": "连字仅断开段落文本中的单词。",
     "New paragraph text will be hyphenated.": "新段落文本将使用连字。",
     "New paragraph text won't be hyphenated.": "新段落文本将不使用连字。",

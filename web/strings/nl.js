@@ -496,7 +496,7 @@ window.TYPER_WEB_STRINGS = Object.assign(window.TYPER_WEB_STRINGS || {}, {
     "Pixels (px)": "Pixels (px)",
     "Text sizes, leading and baseline shift are shown and typed in pixels of the page. Your texts and your styles stay as they are.": "Tekstgrootte, regelafstand en basislijnverschuiving worden getoond en ingevoerd in pixels van de pagina. Je teksten en stijlen blijven zoals ze zijn.",
     "Text sizes, leading and baseline shift are shown and typed in points, as in Photoshop. A point is a pixel at 72 ppi.": "Tekstgrootte, regelafstand en basislijnverschuiving worden getoond en ingevoerd in punten, zoals in Photoshop. Bij 72 ppi is een punt één pixel.",
-    "How much Ctrl + Shift + < and > change the size of the text. With Alt, five times as much.": "Hoeveel Ctrl + Shift + < en > de tekstgrootte veranderen. Met Alt vijf keer zoveel.",
+    "How much Ctrl + Shift + < and > change the size of the text, as TypeR's − and + buttons do: change one step and the other follows. With Alt, five times as much.": "Hoeveel Ctrl + Shift + < en > de tekstgrootte veranderen, net als de knoppen − en + van TypeR: verander de ene stap en de andere volgt. Met Alt vijf keer zoveel.",
     "Hyphenation only cuts the words of paragraph text.": "Woordafbreking breekt alleen woorden in alineatekst af.",
     "New paragraph text will be hyphenated.": "Nieuwe alineatekst wordt afgebroken.",
     "New paragraph text won't be hyphenated.": "Nieuwe alineatekst wordt niet afgebroken.",

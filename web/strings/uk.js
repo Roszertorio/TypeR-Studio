@@ -496,7 +496,7 @@ window.TYPER_WEB_STRINGS = Object.assign(window.TYPER_WEB_STRINGS || {}, {
     "Pixels (px)": "Пікселі (px)",
     "Text sizes, leading and baseline shift are shown and typed in pixels of the page. Your texts and your styles stay as they are.": "Розмір тексту, інтерліньяж і зміщення базової лінії показуються та вводяться в пікселях сторінки. Ваші тексти й стилі не змінюються.",
     "Text sizes, leading and baseline shift are shown and typed in points, as in Photoshop. A point is a pixel at 72 ppi.": "Розмір тексту, інтерліньяж і зміщення базової лінії показуються та вводяться в пунктах, як у Photoshop. За 72 ppi один пункт дорівнює одному пікселю.",
-    "How much Ctrl + Shift + < and > change the size of the text. With Alt, five times as much.": "На скільки Ctrl + Shift + < і > змінюють розмір тексту. З Alt — уп'ятеро більше.",
+    "How much Ctrl + Shift + < and > change the size of the text, as TypeR's − and + buttons do: change one step and the other follows. With Alt, five times as much.": "На скільки Ctrl + Shift + < і > змінюють розмір тексту, як кнопки − і + у TypeR: змініть один крок, і другий зміниться слідом. З Alt — уп'ятеро більше.",
     "Hyphenation only cuts the words of paragraph text.": "Перенесення працює лише в абзацному тексті.",
     "New paragraph text will be hyphenated.": "У новому абзацному тексті будуть перенесення.",
     "New paragraph text won't be hyphenated.": "У новому абзацному тексті не буде перенесень.",

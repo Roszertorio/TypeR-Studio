@@ -496,7 +496,7 @@ window.TYPER_WEB_STRINGS = Object.assign(window.TYPER_WEB_STRINGS || {}, {
     "Pixels (px)": "Pixel (px)",
     "Text sizes, leading and baseline shift are shown and typed in pixels of the page. Your texts and your styles stay as they are.": "La dimensione del testo, l’interlinea e lo spostamento della linea di base sono mostrati e inseriti in pixel della pagina. I tuoi testi e i tuoi stili restano come sono.",
     "Text sizes, leading and baseline shift are shown and typed in points, as in Photoshop. A point is a pixel at 72 ppi.": "La dimensione del testo, l’interlinea e lo spostamento della linea di base sono mostrati e inseriti in punti, come in Photoshop. Un punto equivale a un pixel a 72 ppi.",
-    "How much Ctrl + Shift + < and > change the size of the text. With Alt, five times as much.": "Di quanto Ctrl + Maiusc + < e > cambiano la dimensione del testo. Con Alt, cinque volte tanto.",
+    "How much Ctrl + Shift + < and > change the size of the text, as TypeR's − and + buttons do: change one step and the other follows. With Alt, five times as much.": "Di quanto Ctrl + Maiusc + < e > cambiano la dimensione del testo, come i pulsanti − e + di TypeR: cambia un passo e l’altro lo segue. Con Alt, cinque volte tanto.",
     "Hyphenation only cuts the words of paragraph text.": "La sillabazione divide solo le parole di un testo di paragrafo.",
     "New paragraph text will be hyphenated.": "Il nuovo testo di paragrafo sarà sillabato.",
     "New paragraph text won't be hyphenated.": "Il nuovo testo di paragrafo non sarà sillabato.",

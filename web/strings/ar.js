@@ -496,7 +496,7 @@ window.TYPER_WEB_STRINGS = Object.assign(window.TYPER_WEB_STRINGS || {}, {
     "Pixels (px)": "بكسل (px)",
     "Text sizes, leading and baseline shift are shown and typed in pixels of the page. Your texts and your styles stay as they are.": "تُعرض أحجام النص وتباعد الأسطر وإزاحة خط الأساس وتُكتب ببكسلات الصفحة. تبقى نصوصك وأنماطك كما هي.",
     "Text sizes, leading and baseline shift are shown and typed in points, as in Photoshop. A point is a pixel at 72 ppi.": "تُعرض أحجام النص وتباعد الأسطر وإزاحة خط الأساس وتُكتب بالنقاط، كما في Photoshop. النقطة تساوي بكسلاً واحداً عند 72 ppi.",
-    "How much Ctrl + Shift + < and > change the size of the text. With Alt, five times as much.": "مقدار تغيير Ctrl + Shift + < و > لحجم النص. مع Alt، خمسة أضعاف ذلك.",
+    "How much Ctrl + Shift + < and > change the size of the text, as TypeR's − and + buttons do: change one step and the other follows. With Alt, five times as much.": "مقدار تغيير Ctrl + Shift + < و > لحجم النص، كما يفعل زرّا − و + في TypeR: غيّر إحدى الخطوتين فتتبعها الأخرى. مع Alt، خمسة أضعاف ذلك.",
     "Hyphenation only cuts the words of paragraph text.": "لا تقسم الواصلة إلا كلمات نص الفقرة.",
     "New paragraph text will be hyphenated.": "سيُقسَّم نص الفقرة الجديد بالواصلة.",
     "New paragraph text won't be hyphenated.": "لن يُقسَّم نص الفقرة الجديد بالواصلة.",

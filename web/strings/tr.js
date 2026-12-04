@@ -496,7 +496,7 @@ window.TYPER_WEB_STRINGS = Object.assign(window.TYPER_WEB_STRINGS || {}, {
     "Pixels (px)": "Piksel (px)",
     "Text sizes, leading and baseline shift are shown and typed in pixels of the page. Your texts and your styles stay as they are.": "Metin boyutu, satır aralığı ve taban çizgisi kayması sayfanın pikselleriyle gösterilir ve yazılır. Metinleriniz ve stilleriniz olduğu gibi kalır.",
     "Text sizes, leading and baseline shift are shown and typed in points, as in Photoshop. A point is a pixel at 72 ppi.": "Metin boyutu, satır aralığı ve taban çizgisi kayması Photoshop'taki gibi puntoyla gösterilir ve yazılır. 72 ppi'de bir punto bir pikseldir.",
-    "How much Ctrl + Shift + < and > change the size of the text. With Alt, five times as much.": "Ctrl + Shift + < ve > tuşlarının metin boyutunu ne kadar değiştirdiği. Alt ile beş katı.",
+    "How much Ctrl + Shift + < and > change the size of the text, as TypeR's − and + buttons do: change one step and the other follows. With Alt, five times as much.": "Ctrl + Shift + < ve > tuşlarının metin boyutunu ne kadar değiştirdiği; TypeR'ın − ve + düğmeleri de aynısını yapar: birini değiştirin, diğeri de değişsin. Alt ile beş katı.",
     "Hyphenation only cuts the words of paragraph text.": "Heceleme yalnızca paragraf metnindeki sözcükleri böler.",
     "New paragraph text will be hyphenated.": "Yeni paragraf metni hecelenecek.",
     "New paragraph text won't be hyphenated.": "Yeni paragraf metni hecelenmeyecek.",

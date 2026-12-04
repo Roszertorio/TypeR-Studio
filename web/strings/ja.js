@@ -496,7 +496,7 @@ window.TYPER_WEB_STRINGS = Object.assign(window.TYPER_WEB_STRINGS || {}, {
     "Pixels (px)": "ピクセル (px)",
     "Text sizes, leading and baseline shift are shown and typed in pixels of the page. Your texts and your styles stay as they are.": "テキストサイズ、行送り、ベースラインシフトをページのピクセルで表示・入力します。テキストとスタイルはそのままです。",
     "Text sizes, leading and baseline shift are shown and typed in points, as in Photoshop. A point is a pixel at 72 ppi.": "テキストサイズ、行送り、ベースラインシフトを Photoshop と同じくポイントで表示・入力します。72 ppi では 1 ポイントが 1 ピクセルです。",
-    "How much Ctrl + Shift + < and > change the size of the text. With Alt, five times as much.": "Ctrl + Shift + < と > でテキストサイズを変える幅。Alt を押すと 5 倍。",
+    "How much Ctrl + Shift + < and > change the size of the text, as TypeR's − and + buttons do: change one step and the other follows. With Alt, five times as much.": "Ctrl + Shift + < と > でテキストサイズを変える幅。TypeR の − と + ボタンも同じ幅で、一方を変えるともう一方も変わります。Alt を押すと 5 倍。",
     "Hyphenation only cuts the words of paragraph text.": "ハイフネーションは段落テキストの単語だけを分割します。",
     "New paragraph text will be hyphenated.": "新規段落テキストはハイフネーションされます。",
     "New paragraph text won't be hyphenated.": "新規段落テキストはハイフネーションされません。",

@@ -496,7 +496,7 @@ window.TYPER_WEB_STRINGS = Object.assign(window.TYPER_WEB_STRINGS || {}, {
     "Pixels (px)": "Piksel (px)",
     "Text sizes, leading and baseline shift are shown and typed in pixels of the page. Your texts and your styles stay as they are.": "Ukuran teks, leading, dan geser garis dasar ditampilkan dan diketik dalam piksel halaman. Teks dan gaya Anda tidak berubah.",
     "Text sizes, leading and baseline shift are shown and typed in points, as in Photoshop. A point is a pixel at 72 ppi.": "Ukuran teks, leading, dan geser garis dasar ditampilkan dan diketik dalam poin, seperti di Photoshop. Satu poin sama dengan satu piksel pada 72 ppi.",
-    "How much Ctrl + Shift + < and > change the size of the text. With Alt, five times as much.": "Seberapa banyak Ctrl + Shift + < dan > mengubah ukuran teks. Dengan Alt, lima kali lipat.",
+    "How much Ctrl + Shift + < and > change the size of the text, as TypeR's − and + buttons do: change one step and the other follows. With Alt, five times as much.": "Seberapa banyak Ctrl + Shift + < dan > mengubah ukuran teks, seperti tombol − dan + di TypeR: ubah satu langkah, yang lain mengikuti. Dengan Alt, lima kali lipat.",
     "Hyphenation only cuts the words of paragraph text.": "Pemenggalan kata hanya memotong kata pada Paragraph Text.",
     "New paragraph text will be hyphenated.": "Paragraph Text baru akan dipenggal.",
     "New paragraph text won't be hyphenated.": "Paragraph Text baru tidak akan dipenggal.",

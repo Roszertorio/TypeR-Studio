@@ -496,7 +496,7 @@ window.TYPER_WEB_STRINGS = Object.assign(window.TYPER_WEB_STRINGS || {}, {
     "Pixels (px)": "พิกเซล (px)",
     "Text sizes, leading and baseline shift are shown and typed in pixels of the page. Your texts and your styles stay as they are.": "ขนาดข้อความ Leading และระยะเลื่อนเส้นฐานจะแสดงและพิมพ์เป็นพิกเซลของหน้า ข้อความและสไตล์ของคุณยังคงเหมือนเดิม",
     "Text sizes, leading and baseline shift are shown and typed in points, as in Photoshop. A point is a pixel at 72 ppi.": "ขนาดข้อความ Leading และระยะเลื่อนเส้นฐานจะแสดงและพิมพ์เป็นพอยต์เหมือนใน Photoshop ที่ 72 ppi หนึ่งพอยต์เท่ากับหนึ่งพิกเซล",
-    "How much Ctrl + Shift + < and > change the size of the text. With Alt, five times as much.": "ปริมาณที่ Ctrl + Shift + < และ > เปลี่ยนขนาดข้อความ เมื่อกด Alt ด้วย จะเปลี่ยนมากขึ้นห้าเท่า",
+    "How much Ctrl + Shift + < and > change the size of the text, as TypeR's − and + buttons do: change one step and the other follows. With Alt, five times as much.": "ปริมาณที่ Ctrl + Shift + < และ > เปลี่ยนขนาดข้อความ เช่นเดียวกับปุ่ม − และ + ของ TypeR: เปลี่ยนระยะหนึ่ง อีกระยะจะตามไปด้วย เมื่อกด Alt จะเป็นห้าเท่า",
     "Hyphenation only cuts the words of paragraph text.": "การตัดคำใช้ได้กับ Paragraph Text เท่านั้น",
     "New paragraph text will be hyphenated.": "Paragraph Text ใหม่จะตัดคำด้วยยัติภังค์",
     "New paragraph text won't be hyphenated.": "Paragraph Text ใหม่จะไม่ตัดคำด้วยยัติภังค์",
